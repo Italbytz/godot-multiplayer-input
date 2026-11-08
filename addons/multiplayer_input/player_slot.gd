@@ -95,7 +95,7 @@ func _check_action(action: String, mode: int) -> bool:
 		match act:
 			"primary", "jump", "fire", "gas", "select":
 				btn = JOY_BUTTON_A
-			"secondary", "special", "nitro", "bomb", "back":
+			"secondary", "special", "nitro", "bomb", "back", "boost":
 				btn = JOY_BUTTON_B
 			"tertiary", "brake", "dash":
 				btn = JOY_BUTTON_X
@@ -113,16 +113,16 @@ func _check_action(action: String, mode: int) -> bool:
 		match act:
 			"primary", "jump", "fire", "gas", "select":
 				key = KEY_SPACE
-			"secondary", "special", "nitro", "bomb":
-				key = KEY_E
+			"secondary", "special", "nitro", "bomb", "boost":
+				key = KEY_SHIFT
 			"tertiary", "brake", "dash":
 				key = KEY_Q
 			"start", "pause":
 				key = KEY_ESCAPE
 		if key != KEY_NONE:
 			match mode:
-				0: return Input.is_key_pressed(key)
-				1: return Input.is_physical_key_pressed(key)
+				0: return Input.is_key_pressed(key) or (act in ["secondary", "special", "nitro", "bomb", "boost"] and Input.is_key_pressed(KEY_E))
+				1: return Input.is_physical_key_pressed(key) or (act in ["secondary", "special", "nitro", "bomb", "boost"] and Input.is_physical_key_pressed(KEY_E))
 				2: return not Input.is_key_pressed(key)
 				
 	elif device_type == DeviceType.KEYBOARD_ARROWS:
@@ -130,7 +130,7 @@ func _check_action(action: String, mode: int) -> bool:
 		match act:
 			"primary", "jump", "fire", "gas", "select":
 				key = KEY_ENTER
-			"secondary", "special", "nitro", "bomb":
+			"secondary", "special", "nitro", "bomb", "boost":
 				key = KEY_SHIFT
 			"tertiary", "brake", "dash":
 				key = KEY_PERIOD
@@ -138,8 +138,8 @@ func _check_action(action: String, mode: int) -> bool:
 				key = KEY_ESCAPE
 		if key != KEY_NONE:
 			match mode:
-				0: return Input.is_key_pressed(key)
-				1: return Input.is_physical_key_pressed(key)
+				0: return Input.is_key_pressed(key) or (act in ["secondary", "special", "nitro", "bomb", "boost"] and (Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_KP_ENTER)))
+				1: return Input.is_physical_key_pressed(key) or (act in ["secondary", "special", "nitro", "bomb", "boost"] and (Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_KP_ENTER)))
 				2: return not Input.is_key_pressed(key)
 				
 	elif device_type == DeviceType.KEYBOARD_IJKL:
@@ -147,7 +147,7 @@ func _check_action(action: String, mode: int) -> bool:
 		match act:
 			"primary", "jump", "fire", "gas", "select":
 				key = KEY_U
-			"secondary", "special", "nitro", "bomb":
+			"secondary", "special", "nitro", "bomb", "boost":
 				key = KEY_O
 			"tertiary", "brake", "dash":
 				key = KEY_H

@@ -1,6 +1,8 @@
 class_name MultiplayerInputManager
 extends Node
 
+const PlayerInputSlot = preload("res://addons/multiplayer_input/player_slot.gd")
+
 signal joypad_connected(device_id: int, device_name: String)
 signal joypad_disconnected(device_id: int)
 signal slot_assigned(slot_index: int, device_type: PlayerInputSlot.DeviceType, device_id: int)
