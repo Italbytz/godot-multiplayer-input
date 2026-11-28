@@ -104,7 +104,33 @@ func _check_action(action: String, mode: int) -> bool:
 				
 		if btn != -1:
 			match mode:
-				0: return Input.is_joy_button_pressed(joypad_id, btn)
+				0:
+					if Input.is_joy_button_pressed(joypad_id, btn):
+						return true
+					if (act == "gas" or act == "primary") and Input.get_joy_axis(joypad_id, JOY_AXIS_TRIGGER_RIGHT) > 0.25:
+						return true
+					if (act == "brake" or act == "tertiary") and Input.get_joy_axis(joypad_id, JOY_AXIS_TRIGGER_LEFT) > 0.25:
+						return true
+					return false
+
+## Singleplayer-Komforthelfer: kombiniert WASD + Pfeiltasten + Gamepad 0 (Stick & D-Pad).
+static func get_singleplayer_move(dz: float = 0.2) -> Vector2:
+	var v := Vector2.ZERO
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): v.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): v.y += 1.0
+	if v == Vector2.ZERO and Input.get_connected_joypads().size() > 0:
+		var jx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+		var jy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		if absf(jx) >= dz: v.x = jx
+		if absf(jy) >= dz: v.y = jy
+		if v == Vector2.ZERO:
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT): v.x -= 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT): v.x += 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP): v.y -= 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN): v.y += 1.0
+	return v.normalized() if v.length_squared() > 1.0 else v
 				1: return Input.is_joy_button_pressed(joypad_id, btn) # Polling fallback
 				2: return not Input.is_joy_button_pressed(joypad_id, btn)
 				
@@ -160,4 +186,23 @@ func _check_action(action: String, mode: int) -> bool:
 				2: return not Input.is_key_pressed(key)
 				
 	return false
+
+## Singleplayer-Komforthelfer: kombiniert WASD + Pfeiltasten + Gamepad 0 (Stick & D-Pad).
+static func get_singleplayer_move(dz: float = 0.2) -> Vector2:
+	var v := Vector2.ZERO
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): v.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): v.y += 1.0
+	if v == Vector2.ZERO and Input.get_connected_joypads().size() > 0:
+		var jx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+		var jy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		if absf(jx) >= dz: v.x = jx
+		if absf(jy) >= dz: v.y = jy
+		if v == Vector2.ZERO:
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT): v.x -= 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT): v.x += 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP): v.y -= 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN): v.y += 1.0
+	return v.normalized() if v.length_squared() > 1.0 else v
 
